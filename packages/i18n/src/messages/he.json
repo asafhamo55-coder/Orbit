@@ -1,0 +1,83 @@
+{
+  "common": {
+    "appName": "אורביט",
+    "loading": "טוען…",
+    "error": "משהו השתבש",
+    "retry": "נסו שוב",
+    "empty": "אין כאן עדיין כלום",
+    "save": "שמירה",
+    "cancel": "ביטול",
+    "language": "שפה",
+    "english": "English",
+    "hebrew": "עברית",
+    "poweredBy": "פועל על רשת Tier-1 · 5G מלא"
+  },
+  "console": {
+    "nav": {
+      "dashboard": "לוח בקרה",
+      "tenants": "לקוחות",
+      "network": "רשת",
+      "catalog": "קטלוג",
+      "subscriptions": "מינויים",
+      "subscribers": "מנויים",
+      "billing": "חיוב והנהלת חשבונות",
+      "engagement": "מעורבות והטבות",
+      "analytics": "אנליטיקה",
+      "settings": "הגדרות"
+    },
+    "tenantSwitcher": "החלפת לקוח",
+    "copilot": "קופיילוט",
+    "dashboard": {
+      "title": "לוח בקרה",
+      "subtitle": "מצב הרשת של {tenant}",
+      "activeSubs": "מנויים פעילים",
+      "mrr": "הכנסה חודשית",
+      "arpu": "הכנסה למשתמש",
+      "churn": "נטישה",
+      "networkStatus": "מצב הרשת",
+      "recentRuns": "ריצות סוכן אחרונות"
+    },
+    "tenants": {
+      "title": "לקוחות",
+      "subtitle": "כל ה-MVNO בפלטפורמה",
+      "create": "יצירת לקוח",
+      "createWithAgent": "יצירה עם סוכן"
+    },
+    "network": {
+      "title": "רשת",
+      "subtitle": "חיבור מארח, טכנולוגיות גישה, טווחים וכרטיס תעריפים",
+      "testConnection": "בדיקת חיבור",
+      "status": "מצב"
+    }
+  },
+  "fan": {
+    "home": {
+      "title": "בית",
+      "memberSince": "חבר",
+      "tier": "דרגה",
+      "points": "נקודות",
+      "whatsNew": "מה חדש"
+    },
+    "perks": {
+      "title": "הטבות",
+      "presale": "כרטיסים במכירה מוקדמת",
+      "memberShow": "הופעות לחברים בלבד",
+      "drops": "דרופים",
+      "lockedTier": "הגיעו לדרגת {tier} כדי לפתוח"
+    },
+    "concierge": {
+      "title": "קונסיירז'",
+      "placeholder": "שאלו כל דבר — שינוי חבילה, הטבות, הזמנת כרטיסים…",
+      "send": "שליחה"
+    }
+  },
+  "agents": {
+    "thinking": "חושב…",
+    "awaitingApproval": "ממתין לאישורכם",
+    "approve": "אישור",
+    "reject": "דחייה",
+    "done": "הושלם",
+    "toolCall": "מפעיל {tool}",
+    "run": "הרצה"
+  }
+}

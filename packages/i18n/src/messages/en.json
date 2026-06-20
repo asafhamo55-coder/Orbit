@@ -1,0 +1,83 @@
+{
+  "common": {
+    "appName": "ORBIT",
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "empty": "Nothing here yet",
+    "save": "Save",
+    "cancel": "Cancel",
+    "language": "Language",
+    "english": "English",
+    "hebrew": "עברית",
+    "poweredBy": "Powered by a Tier-1 network · full 5G"
+  },
+  "console": {
+    "nav": {
+      "dashboard": "Dashboard",
+      "tenants": "Tenants",
+      "network": "Network",
+      "catalog": "Catalog",
+      "subscriptions": "Subscriptions",
+      "subscribers": "Subscribers",
+      "billing": "Billing & Accounting",
+      "engagement": "Engagement & Perks",
+      "analytics": "Analytics",
+      "settings": "Settings"
+    },
+    "tenantSwitcher": "Switch tenant",
+    "copilot": "Copilot",
+    "dashboard": {
+      "title": "Dashboard",
+      "subtitle": "{tenant} network health",
+      "activeSubs": "Active subscribers",
+      "mrr": "MRR",
+      "arpu": "ARPU",
+      "churn": "Churn",
+      "networkStatus": "Network status",
+      "recentRuns": "Recent agent runs"
+    },
+    "tenants": {
+      "title": "Tenants",
+      "subtitle": "Every MVNO on the platform",
+      "create": "Create tenant",
+      "createWithAgent": "Create with agent"
+    },
+    "network": {
+      "title": "Network",
+      "subtitle": "Host connection, RATs, ranges & rate card",
+      "testConnection": "Test connection",
+      "status": "Status"
+    }
+  },
+  "fan": {
+    "home": {
+      "title": "Home",
+      "memberSince": "Member",
+      "tier": "Tier",
+      "points": "Points",
+      "whatsNew": "What's new"
+    },
+    "perks": {
+      "title": "Perks",
+      "presale": "Presale tickets",
+      "memberShow": "Member-only shows",
+      "drops": "Drops",
+      "lockedTier": "Reach {tier} to unlock"
+    },
+    "concierge": {
+      "title": "Concierge",
+      "placeholder": "Ask anything — change plan, find perks, book tickets…",
+      "send": "Send"
+    }
+  },
+  "agents": {
+    "thinking": "Thinking…",
+    "awaitingApproval": "Awaiting your approval",
+    "approve": "Approve",
+    "reject": "Reject",
+    "done": "Done",
+    "toolCall": "Calling {tool}",
+    "run": "Run"
+  }
+}
