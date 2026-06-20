@@ -1,0 +1,78 @@
+@import 'tailwindcss';
+
+/*
+ * Tailwind utilities resolve to the live ORBIT design tokens. The active
+ * tenant injects `--orbit-*` custom properties (see ThemeStyle), so utilities
+ * like `bg-panel` / `text-ivory` re-skin instantly on tenant switch (§5, §12).
+ */
+@theme inline {
+  --color-void: var(--orbit-color-void);
+  --color-panel: var(--orbit-color-panel);
+  --color-magenta: var(--orbit-color-magenta);
+  --color-cyan: var(--orbit-color-cyan);
+  --color-violet: var(--orbit-color-violet);
+  --color-gold: var(--orbit-color-gold);
+  --color-ivory: var(--orbit-color-ivory);
+  --color-muted: var(--orbit-color-muted);
+
+  --font-display: var(--orbit-font-display);
+  --font-mono: var(--orbit-font-mono);
+  --font-body: var(--orbit-font-body);
+
+  --radius-sm: var(--orbit-radius-sm);
+  --radius-md: var(--orbit-radius-md);
+  --radius-lg: var(--orbit-radius-lg);
+  --radius-xl: var(--orbit-radius-xl);
+}
+
+/* Base ORBIT palette as a fallback before any tenant theme is applied. */
+:root {
+  --orbit-color-void: #0b0614;
+  --orbit-color-panel: #140c26;
+  --orbit-color-magenta: #ff2e97;
+  --orbit-color-cyan: #18e0ff;
+  --orbit-color-violet: #7b3ff2;
+  --orbit-color-gold: #f5c451;
+  --orbit-color-ivory: #f2ecff;
+  --orbit-color-muted: #9a8cb8;
+  --orbit-gradient-signal: linear-gradient(120deg, #ff2e97, #7b3ff2, #18e0ff);
+  --orbit-font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --orbit-font-mono: 'Space Mono', ui-monospace, monospace;
+  --orbit-font-body: 'Inter', system-ui, sans-serif;
+  --orbit-radius-sm: 6px;
+  --orbit-radius-md: 10px;
+  --orbit-radius-lg: 16px;
+  --orbit-radius-xl: 24px;
+}
+
+html,
+body {
+  background-color: var(--orbit-color-void);
+  color: var(--orbit-color-ivory);
+  font-family: var(--orbit-font-body);
+}
+
+/* RTL-correct by construction: logical properties only, never left/right. */
+* {
+  border-color: color-mix(in srgb, var(--orbit-color-muted) 25%, transparent);
+}
+
+.orbit-gradient-text {
+  background: var(--orbit-gradient-signal);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.orbit-gradient-bg {
+  background: var(--orbit-gradient-signal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
