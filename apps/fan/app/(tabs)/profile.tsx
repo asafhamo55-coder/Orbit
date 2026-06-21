@@ -1,13 +1,16 @@
 import { Pressable, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { LOCALES, localeLabel } from '@orbit/i18n';
 import { Screen } from '@/components/Screen';
 import { Pill } from '@/components/Pill';
+import { Button } from '@/components/Button';
 import { useTenant } from '@/providers/tenant';
 import { useLocale } from '@/lib/use-locale';
 
 export default function ProfileScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const { tenant, tenants, setTenant } = useTenant();
   const { locale, setLocale } = useLocale();
 
@@ -44,6 +47,10 @@ export default function ProfileScreen() {
             {tn.id === tenant.id ? <Pill tone="ok">active</Pill> : <Text className="text-muted">{tn.currency}</Text>}
           </Pressable>
         ))}
+      </View>
+
+      <View className="mb-4">
+        <Button label="Replay onboarding (eSIM activation)" variant="outline" onPress={() => router.push('/onboarding')} />
       </View>
 
       <Pill tone="muted">eSIM-only · cancel anytime · money-back trial</Pill>

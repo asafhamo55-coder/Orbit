@@ -1,6 +1,11 @@
 import type {
+  ActivationQr,
+  CheckoutSession,
   MockHealth,
   NetworkConfig,
+  Notification,
+  Order,
+  OtpChallenge,
   Plan,
   PortEligibility,
   PortRequest,
@@ -10,14 +15,18 @@ import type {
 } from '@orbit/domain';
 import { ALL_FEATURES_ON, type TenantConfig } from '@orbit/tenant';
 import type {
+  ActivationService,
   AnalyticsService,
+  AuthService,
   BillingService,
   BulkJob,
   CatalogService,
+  CheckoutService,
   DateRange,
   Kpis,
   ListQuery,
   NetworkService,
+  NotificationService,
   OrbitServices,
   Page,
   PerksService,
@@ -26,6 +35,7 @@ import type {
   SubscriptionService,
   TenantService,
   TravelService,
+  UsagePoint,
 } from '../interfaces';
 import { MockStore, latency, paginate } from './store';
 
@@ -178,6 +188,24 @@ export function createMockServices(store = new MockStore()): OrbitServices {
       await latency();
       return store.dataset(tenantId).subscribers.find((s) => s.id === id)?.usage;
     },
+    async usageHistory(tenantId, id, days = 30): Promise<UsagePoint[]> {
+      await latency();
+      const sub = store.dataset(tenantId).subscribers.find((s) => s.id === id);
+      const dailyData = (sub?.usage.dataGbUsed ?? 12) / days;
+      const dailyVoice = (sub?.usage.voiceMinUsed ?? 200) / days;
+      const dailySms = (sub?.usage.smsUsed ?? 60) / days;
+      // Deterministic wobble around the daily average so graphs look real.
+      return Array.from({ length: days }, (_, i) => {
+        const wobble = 0.6 + ((i * 37) % 80) / 100;
+        const d = new Date(Date.now() - (days - 1 - i) * 86_400_000);
+        return {
+          day: d.toISOString().slice(0, 10),
+          dataGb: Math.round(dailyData * wobble * 100) / 100,
+          voiceMin: Math.round(dailyVoice * wobble),
+          sms: Math.round(dailySms * wobble),
+        };
+      });
+    },
   };
 
   const billing: BillingService = {
@@ -298,6 +326,143 @@ export function createMockServices(store = new MockStore()): OrbitServices {
     },
   };
 
+  const otpChallenges = new Map<string, OtpChallenge>();
+  const auth: AuthService = {
+    async startSignup(input): Promise<OtpChallenge> {
+      await latency(300);
+      const challenge: OtpChallenge = {
+        id: `otp_${Date.now()}`,
+        channel: input.channel,
+        destination: input.destination,
+        status: 'sent',
+        expiresAt: new Date(Date.now() + 5 * 60_000).toISOString(),
+      };
+      otpChallenges.set(challenge.id, challenge);
+      return challenge;
+    },
+    async verifyOtp(challengeId, code) {
+      await latency();
+      const challenge = otpChallenges.get(challengeId);
+      // Mock accepts any 6-digit code (demo convenience).
+      const ok = /^\d{6}$/.test(code);
+      if (ok && challenge) otpChallenges.set(challengeId, { ...challenge, status: 'verified' });
+      return ok ? { ok, token: `tok_${challengeId}` } : { ok };
+    },
+  };
+
+  const sessions = new Map<string, CheckoutSession>();
+  const checkout: CheckoutService = {
+    async createSession(tenantId, planId, subscriberId): Promise<CheckoutSession> {
+      await latency(300);
+      const plan = store.dataset(tenantId).plans.find((p) => p.id === planId);
+      if (!plan) throw new Error(`Unknown plan: ${planId}`);
+      const session: CheckoutSession = {
+        id: `cs_${Date.now()}`,
+        tenantId,
+        planId,
+        subscriberId,
+        amount: plan.priceMonthly, // flat, all-inclusive — never metered
+        currency: plan.currency,
+        status: 'requires_payment',
+        createdAt: new Date().toISOString(),
+      };
+      sessions.set(session.id, session);
+      return session;
+    },
+    async confirm(sessionId, _paymentRef): Promise<Order> {
+      await latency(500);
+      const session = sessions.get(sessionId);
+      if (!session) throw new Error(`Unknown session: ${sessionId}`);
+      sessions.set(sessionId, { ...session, status: 'paid' });
+      return {
+        id: `ord_${Date.now()}`,
+        tenantId: session.tenantId,
+        subscriberId: session.subscriberId ?? 'guest',
+        planId: session.planId,
+        amount: session.amount,
+        currency: session.currency,
+        status: 'provisioning',
+        createdAt: new Date().toISOString(),
+      };
+    },
+  };
+
+  const activation: ActivationService = {
+    async issueEsim(tenantId): Promise<ActivationQr> {
+      await latency(400);
+      const net = store.getTenant(tenantId)?.network;
+      const iccid = `${net?.iccidRange.start.slice(0, 6) ?? '899720'}${String(Date.now()).slice(-13)}`;
+      const matchingId = `M-${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+      const smdpAddress = `smdp.${tenantId}.orbit-mvno.example`;
+      return {
+        iccid,
+        eid: `89${String(Date.now()).padStart(30, '0').slice(0, 30)}`,
+        smdpAddress,
+        matchingId,
+        // Standard SGP.22 activation code an eSIM provider would issue.
+        lpaString: `LPA:1$${smdpAddress}$${matchingId}`,
+      };
+    },
+  };
+
+  const notificationsByTenant = new Map<string, Notification[]>();
+  const seedNotifications = (tenantId: string): Notification[] => {
+    let list = notificationsByTenant.get(tenantId);
+    if (!list) {
+      const now = Date.now();
+      list = [
+        {
+          id: `${tenantId}_ntf_welcome`,
+          tenantId,
+          kind: 'announcement',
+          title: 'Welcome to the network',
+          body: 'Your eSIM is active. Explore your perks.',
+          ts: now - 86_400_000,
+          read: false,
+        },
+        {
+          id: `${tenantId}_ntf_usage`,
+          tenantId,
+          kind: 'usage_alert',
+          title: 'Data check-in',
+          body: "You're at 60% of your data this cycle — plenty left.",
+          ts: now - 3_600_000,
+          read: false,
+        },
+      ];
+      notificationsByTenant.set(tenantId, list);
+    }
+    return list;
+  };
+  const notifications: NotificationService = {
+    async broadcast(tenantId, input): Promise<Notification> {
+      await latency(300);
+      const list = seedNotifications(tenantId);
+      const ntf: Notification = {
+        id: `${tenantId}_ntf_${Date.now()}`,
+        tenantId,
+        kind: input.kind,
+        title: input.title,
+        body: input.body,
+        ts: Date.now(),
+        read: false,
+      };
+      list.unshift(ntf);
+      return ntf;
+    },
+    async list(tenantId, subscriberId) {
+      await latency();
+      return seedNotifications(tenantId).filter(
+        (n) => !n.subscriberId || n.subscriberId === subscriberId,
+      );
+    },
+    async markRead(tenantId, id) {
+      const list = seedNotifications(tenantId);
+      const n = list.find((x) => x.id === id);
+      if (n) n.read = true;
+    },
+  };
+
   return {
     tenants,
     catalog,
@@ -309,5 +474,9 @@ export function createMockServices(store = new MockStore()): OrbitServices {
     perks,
     travel,
     analytics,
+    auth,
+    checkout,
+    activation,
+    notifications,
   };
 }

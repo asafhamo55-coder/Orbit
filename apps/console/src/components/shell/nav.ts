@@ -8,6 +8,7 @@ import {
   Receipt,
   Sparkles,
   BarChart3,
+  Bell,
   Settings,
   type LucideIcon,
 } from 'lucide-react';
@@ -30,6 +31,7 @@ export const NAV: NavItem[] = [
   { key: 'subscribers', href: 'subscribers', labelKey: 'console.nav.subscribers', icon: IdCard },
   { key: 'billing', href: 'billing', labelKey: 'console.nav.billing', icon: Receipt },
   { key: 'engagement', href: 'engagement', labelKey: 'console.nav.engagement', icon: Sparkles },
+  { key: 'notifications', href: 'notifications', labelKey: 'console.nav.notifications', icon: Bell },
   { key: 'analytics', href: 'analytics', labelKey: 'console.nav.analytics', icon: BarChart3 },
   { key: 'settings', href: 'settings', labelKey: 'console.nav.settings', icon: Settings },
 ];

@@ -1,10 +1,17 @@
 import type {
+  ActivationQr,
   ActiveTravelPass,
   Campaign,
+  CheckoutSession,
   ExclusiveContent,
   Invoice,
   MockHealth,
   NetworkConfig,
+  Notification,
+  NotificationKind,
+  Order,
+  OtpChallenge,
+  OtpChannel,
   Perk,
   Plan,
   PortEligibility,
@@ -83,6 +90,8 @@ export interface SubscriberService {
   get(tenantId: string, id: string): Promise<Subscriber | undefined>;
   search(tenantId: string, q?: ListQuery): Promise<Page<Subscriber>>;
   usage(tenantId: string, id: string): Promise<UsageSnapshot | undefined>;
+  /** Daily usage history for the in-app usage graphs (Day-1 MVP). */
+  usageHistory(tenantId: string, id: string, days?: number): Promise<UsagePoint[]>;
 }
 
 export interface BillingService {
@@ -120,6 +129,41 @@ export interface AnalyticsService {
   churnSeries(tenantId: string): Promise<Array<{ period: string; churn: number }>>;
 }
 
+/** A usage data point for the subscriber usage graphs (Day-1 MVP). */
+export interface UsagePoint {
+  day: string;
+  dataGb: number;
+  voiceMin: number;
+  sms: number;
+}
+
+/** Account creation + verification — modeled on Twilio OTP (Day-1). Mock. */
+export interface AuthService {
+  startSignup(input: { channel: OtpChannel; destination: string; name?: string }): Promise<OtpChallenge>;
+  verifyOtp(challengeId: string, code: string): Promise<{ ok: boolean; token?: string }>;
+}
+
+/** Checkout — modeled on Stripe (Day-1). Fixed-price only: amount == plan price. */
+export interface CheckoutService {
+  createSession(tenantId: string, planId: string, subscriberId?: string): Promise<CheckoutSession>;
+  confirm(sessionId: string, paymentRef: string): Promise<Order>;
+}
+
+/** eSIM provisioning — modeled on Workz/Thales SM-DP+ (Day-1). Mock QR. */
+export interface ActivationService {
+  issueEsim(tenantId: string): Promise<ActivationQr>;
+}
+
+/** Push/inbox notifications — modeled on FCM (Day-1). Mock delivery. */
+export interface NotificationService {
+  broadcast(
+    tenantId: string,
+    input: { kind: NotificationKind; title: string; body: string },
+  ): Promise<Notification>;
+  list(tenantId: string, subscriberId?: string): Promise<Notification[]>;
+  markRead(tenantId: string, id: string): Promise<void>;
+}
+
 /** The full set of services the apps consume. */
 export interface OrbitServices {
   tenants: TenantService;
@@ -132,4 +176,8 @@ export interface OrbitServices {
   perks: PerksService;
   travel: TravelService;
   analytics: AnalyticsService;
+  auth: AuthService;
+  checkout: CheckoutService;
+  activation: ActivationService;
+  notifications: NotificationService;
 }

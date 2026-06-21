@@ -19,6 +19,9 @@ export default function RootLayout() {
           <StatusBar style="light" />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#0B0614' } }}>
             <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="onboarding" />
+            <Stack.Screen name="notifications" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="billing" options={{ presentation: 'modal' }} />
           </Stack>
         </TenantProvider>
       </SafeAreaProvider>

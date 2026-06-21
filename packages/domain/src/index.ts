@@ -5,5 +5,8 @@ export * from './portability';
 export * from './travel';
 export * from './subscription';
 export * from './billing';
+export * from './commerce';
+export * from './onboarding';
+export * from './notifications';
 export * from './perks';
 export * from './agents';
