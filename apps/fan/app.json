@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "ORBIT Fan",
+    "slug": "orbit-fan",
+    "version": "0.1.0",
+    "scheme": "orbit",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "backgroundColor": "#0B0614",
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": ["expo-router", "expo-localization"],
+    "experiments": {
+      "typedRoutes": false,
+      "tsconfigPaths": true
+    }
+  }
+}
